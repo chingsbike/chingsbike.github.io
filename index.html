@@ -5,69 +5,273 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>預約系統</title>
 <meta name="description" content="單日賽事接駁、多日賽事接駁、挑戰賽保姆車、單車旅行、登山接駁與國內旅行預約">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#17202a;--muted:#667085;--brand:#0f766e;--brand2:#115e59;--bg:#f6f7f4;--card:#fff;--line:#d9e2dc;--accent:#f59e0b}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(135deg,#0b3b36,#0f766e);color:#fff;padding:44px 20px 34px;text-align:center}
-header h1{margin:0 0 10px;font-size:clamp(30px,6vw,48px);letter-spacing:.04em}header p{margin:0;color:#d7f0ea}
-main{max-width:920px;margin:-18px auto 48px;padding:0 16px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 32px rgba(15,60,55,.10)}
-.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.step{padding:7px 12px;border-radius:999px;background:#eef4f1;color:var(--muted);font-size:14px}.step.on{background:var(--brand);color:#fff;font-weight:700}
-h2{margin:6px 0 16px;font-size:24px}.hint{color:var(--muted);line-height:1.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-button{font:inherit;cursor:pointer}.choice{border:2px solid var(--line);background:#fff;border-radius:16px;padding:18px;text-align:left;min-height:86px}.choice:hover{border-color:var(--brand)}.choice.sel{border-color:var(--brand);background:#ecfdf5}.choice b{display:block;font-size:18px;margin-bottom:6px}.price{color:var(--brand2);font-weight:800}
-.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.cal-head button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dow{text-align:center;color:var(--muted);font-size:13px;padding:6px}.day{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 4px;text-align:center}.day:disabled{opacity:.32;cursor:not-allowed}.day.sel{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:800}.blank{visibility:hidden}
-.nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}.btn{border:0;border-radius:12px;padding:13px 22px;font-weight:800}.primary{background:var(--brand);color:#fff}.primary:disabled{background:#a7b8b2;cursor:not-allowed}.ghost{background:#eef4f1;color:var(--ink)}
-.total{background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:18px;margin:18px 0}.total .amount{font-size:34px;font-weight:900;color:#92400e}
-label{display:block;font-weight:700;margin:16px 0 7px}input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:#fff}textarea{min-height:110px;resize:vertical}
-.summary{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:18px;line-height:1.7}
-.note{background:#f0fdf9;border-left:5px solid var(--brand);padding:14px 16px;border-radius:10px;line-height:1.7}
-footer{text-align:center;color:var(--muted);padding:0 16px 36px;font-size:14px}
-@media(max-width:560px){.card{padding:18px}.day{padding:10px 2px}.nav .btn{flex:1}}
+:root{
+  --ink:#14231f;--muted:#5d6f68;--green:#063f37;--green2:#0b5a4d;--mint:#e9f0ed;
+  --card:#ffffff;--line:#d5e0da;--orange:#ef5f1f;--orange-soft:#fff1e9;--gold:#f4a259;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--mint);color:var(--ink)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(239,95,31,.45);outline-offset:2px}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;min-height:460px;display:flex;align-items:center;
+  background:linear-gradient(180deg,#f7c873 0%,#f2995c 34%,#d96b4a 52%,#7a5a52 68%,#274b45 100%)}
+.hero svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,43,37,.88) 0%,rgba(4,43,37,.68) 42%,rgba(4,43,37,.08) 72%,rgba(4,43,37,0) 100%)}
+.hero-inner{position:relative;z-index:2;width:min(1120px,100%);margin:0 auto;padding:64px 24px 96px}
+.kicker{display:flex;align-items:center;gap:14px;color:#ffd9c4;font-weight:700;letter-spacing:.32em;font-size:14px;margin:0 0 22px}
+.kicker::before{content:"";width:44px;height:3px;background:var(--orange);border-radius:2px}
+.hero h1{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(34px,5.6vw,58px);line-height:1.28;margin:0 0 18px;max-width:640px;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+.hero p.sub{margin:0 0 30px;color:#e7f2ee;font-size:17px;line-height:1.8;max-width:520px}
+.badges{display:flex;gap:12px;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);
+  border-radius:999px;padding:10px 18px;font-weight:700;font-size:15px}
+.badge b{color:#ffd9c4}
+
+/* ---------- Progress ---------- */
+.wrap{width:min(1120px,100%);margin:0 auto;padding:0 20px}
+.progress{position:relative;z-index:3;margin-top:-44px;background:var(--card);border-radius:20px;
+  box-shadow:0 18px 40px rgba(6,63,55,.16);padding:22px 26px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pstep{display:flex;align-items:center;gap:12px;color:var(--muted);font-weight:700}
+.pstep .num{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:#e3ece7;color:var(--muted);font-weight:900}
+.pstep.on{color:var(--green)}
+.pstep.on .num{background:var(--green);color:#fff}
+.pstep.done{color:var(--green2)}
+.pstep.done .num{background:var(--orange);color:#fff}
+
+/* ---------- Layout ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start;margin:28px 0 56px}
+.panel{background:var(--card);border-radius:20px;padding:30px;box-shadow:0 14px 34px rgba(6,63,55,.10)}
+h2{font-family:"Noto Serif TC",serif;font-size:27px;margin:2px 0 8px;color:var(--green)}
+.hint{color:var(--muted);line-height:1.7;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.choice{display:flex;gap:16px;align-items:flex-start;text-align:left;background:#fff;border:2px solid var(--line);
+  border-radius:18px;padding:20px;min-height:104px;transition:border-color .15s,background .15s,transform .15s}
+.choice:hover{border-color:var(--green2);transform:translateY(-1px)}
+.choice.sel{border-color:var(--orange);background:var(--orange-soft)}
+.choice .icon{flex:0 0 auto;width:48px;height:48px;border-radius:14px;background:var(--green);color:#fff;
+  display:grid;place-items:center}
+.choice .icon svg{width:26px;height:26px}
+.choice b{display:block;font-size:18px;margin-bottom:5px}
+.choice .desc{color:var(--muted);font-size:14px;line-height:1.55;display:block}
+.price{color:var(--green2);font-weight:900}
+.choice.sel .price{color:var(--orange)}
+
+/* ---------- Calendar ---------- */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin:6px 0 14px}
+.cal-head b{font-size:18px;color:var(--green)}
+.cal-head button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-weight:700;color:var(--green)}
+.cal-head button:hover{border-color:var(--orange);color:var(--orange)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.dow{text-align:center;color:var(--muted);font-size:13px;font-weight:700;padding:6px 0}
+.day{border:1px solid var(--line);background:#fff;border-radius:13px;padding:14px 4px;text-align:center;font-weight:500;min-height:48px}
+.day:hover:not(:disabled){border-color:var(--orange)}
+.day:disabled{opacity:.3;cursor:not-allowed}
+.day.sel{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:900}
+.blank{visibility:hidden}
+
+/* ---------- Summary sidebar ---------- */
+aside.summary-card{position:sticky;top:24px;background:var(--green);color:#e9f4f0;border-radius:20px;
+  padding:26px;box-shadow:0 18px 40px rgba(6,63,55,.28)}
+aside.summary-card h3{font-family:"Noto Serif TC",serif;margin:0 0 18px;font-size:21px;color:#fff;
+  padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.22)}
+.srow{display:flex;justify-content:space-between;gap:16px;padding:9px 0;font-size:15px;line-height:1.55}
+.srow span:first-child{color:#a9c8bf;flex:0 0 auto}
+.srow span:last-child{text-align:right;font-weight:700}
+.stotal{margin-top:16px;padding-top:18px;border-top:1px solid rgba(255,255,255,.22)}
+.stotal .label{color:#a9c8bf;font-size:14px;margin-bottom:4px}
+.stotal .amount{font-size:34px;font-weight:900;color:#ffb38a;line-height:1.2}
+aside .snote{color:#a9c8bf;font-size:13px;line-height:1.7;margin:16px 0 0}
+
+/* ---------- Forms / misc ---------- */
+.nav{display:flex;justify-content:space-between;gap:14px;margin-top:28px}
+.btn{border:0;border-radius:999px;padding:15px 30px;font-weight:900;font-size:16px;min-height:52px}
+.primary{background:var(--green);color:#fff}
+.primary:hover:not(:disabled){background:var(--orange)}
+.primary:disabled{background:#a9bcb4;cursor:not-allowed}
+.ghost{background:#e7efea;color:var(--green)}
+.ghost:hover{background:#dbe7df}
+.total{background:var(--orange-soft);border:1px solid #f6cdb4;border-radius:18px;padding:22px;margin:20px 0}
+.total .amount{font-size:38px;font-weight:900;color:var(--orange)}
+label{display:block;font-weight:700;margin:18px 0 8px;color:var(--green)}
+input,textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{border-color:var(--orange);outline:none;box-shadow:0 0 0 3px rgba(239,95,31,.18)}
+textarea{min-height:112px;resize:vertical}
+.summary{white-space:pre-wrap;background:#f4f8f6;border:1px solid var(--line);border-radius:16px;padding:20px;line-height:1.8}
+.note{background:#eef6f2;border-left:5px solid var(--green2);padding:16px 18px;border-radius:12px;line-height:1.8}
+.error{color:#b91c1c;font-weight:700}
+footer{text-align:center;color:var(--muted);padding:0 20px 44px;font-size:14px;line-height:1.8}
+
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  aside.summary-card{position:static;order:2}
+  .progress{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:640px){
+  .hero{min-height:420px}
+  .hero-inner{padding:48px 20px 88px}
+  .grid{grid-template-columns:1fr}
+  .panel{padding:22px 18px}
+  .progress{padding:18px}
+  .pstep{font-size:14px;gap:9px}
+  .pstep .num{width:32px;height:32px}
+  .day{padding:11px 2px}
+  .nav .btn{flex:1;padding:15px 12px}
+  .kicker{letter-spacing:.2em;font-size:12px}
+}
+@media(prefers-color-scheme:dark){
+  :root{--ink:#e8f0ec;--muted:#a7bab1;--mint:#0d1f1b;--card:#16302a;--line:#2a4a41;--orange-soft:#3a2417}
+  .choice,.day,.cal-head button,input,textarea{background:#16302a;color:var(--ink)}
+  .choice b{color:#fff}
+  h2,label,.cal-head b{color:#cfe8de}
+  .ghost{background:#1e4036;color:#cfe8de}
+  .summary{background:#10261f}
+  .note{background:#123128}
+  .pstep .num{background:#1e4036}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .choice{transition:none}
+}
 </style>
 </head>
 <body>
-<header><h1>預約系統</h1><p>選擇服務、日期與需求，快速完成預約</p></header>
-<main><section class="card">
-<div class="steps" id="steps"></div>
-<div id="app"></div>
-</section></main>
-<footer>價格與服務內容以服務人員最後確認為準。</footer>
+<header class="hero">
+  <svg class="scene" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle cx="1080" cy="215" r="86" fill="#ffe3ae" opacity=".95"/>
+    <circle cx="1080" cy="215" r="130" fill="#ffd9a0" opacity=".35"/>
+    <path d="M0 330 L300 235 L520 320 L760 250 L1040 335 L1440 265 L1440 520 L0 520 Z" fill="#3d5c55" opacity=".75"/>
+    <path d="M0 385 L360 300 L700 380 L1050 315 L1440 385 L1440 520 L0 520 Z" fill="#1d4038"/>
+    <path d="M0 455 C360 420 720 470 1440 430 L1440 520 L0 520 Z" fill="#0a2e28"/>
+    <path d="M120 520 C520 445 900 470 1440 405 L1440 438 C940 500 560 480 220 520 Z" fill="#e8e2d5" opacity=".9"/>
+    <g fill="#06231e">
+      <rect x="905" y="392" width="118" height="46" rx="12"/>
+      <path d="M1023 402 L1062 420 L1062 438 L1023 438 Z"/>
+      <rect x="920" y="402" width="34" height="20" rx="4" fill="#f7c873"/>
+      <rect x="962" y="402" width="34" height="20" rx="4" fill="#f7c873"/>
+      <circle cx="938" cy="442" r="13"/><circle cx="1028" cy="442" r="13"/>
+      <circle cx="938" cy="442" r="6" fill="#e8e2d5"/><circle cx="1028" cy="442" r="6" fill="#e8e2d5"/>
+    </g>
+    <g stroke="#06231e" stroke-width="6" fill="none" stroke-linecap="round">
+      <circle cx="790" cy="448" r="17"/><circle cx="848" cy="448" r="17"/>
+      <path d="M790 448 L818 418 L848 448 L812 448 L826 414"/>
+      <path d="M826 414 L806 392 L788 402"/>
+      <path d="M806 392 L832 404 L848 398"/>
+    </g>
+    <circle cx="792" cy="380" r="11" fill="#06231e"/>
+    <g stroke="#06231e" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8">
+      <circle cx="680" cy="458" r="14"/><circle cx="728" cy="458" r="14"/>
+      <path d="M680 458 L702 434 L728 458 L698 458 L710 430"/>
+      <path d="M710 430 L694 412 L680 420"/>
+    </g>
+    <circle cx="682" cy="401" r="9" fill="#06231e"/>
+  </svg>
+  <div class="hero-inner">
+    <p class="kicker">賽事接駁・單車旅行・國內旅遊</p>
+    <h1>把路程交給我們，<br>你專心享受騎乘。</h1>
+    <p class="sub">選擇服務、日期與需求，快速完成預約。單日與多日賽事接駁線上試算，其餘服務由專人為你報價。</p>
+    <div class="badges">
+      <span class="badge">單日接駁 <b>NT$6,000 起</b></span>
+      <span class="badge">多日接駁 <b>全台不限地點</b></span>
+      <span class="badge">可加購 <b>定點補給</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="progress" id="progress" aria-label="預約進度"></div>
+  <div class="layout">
+    <main class="panel"><div id="app"></div></main>
+    <aside class="summary-card" aria-label="預約摘要">
+      <h3>預約摘要</h3>
+      <div id="sideSummary"></div>
+      <p class="snote">價格與服務內容以服務人員最後確認為準。填寫完成後會產生預約明細，請傳送給服務人員確認。</p>
+    </aside>
+  </div>
+</div>
+<footer>預約系統｜價格與服務內容以服務人員最後確認為準。</footer>
 <script>
 const services=["單日賽事接駁","多日賽事接駁","挑戰賽保姆車","單車旅行","登山接駁","國內旅行"];
+const serviceDesc={
+ "單日賽事接駁":"依賽事地點報價，新竹出發",
+ "多日賽事接駁":"2 日起，全台灣不限地點",
+ "挑戰賽保姆車":"專人報價",
+ "單車旅行":"專人報價",
+ "登山接駁":"專人報價",
+ "國內旅行":"專人報價"
+};
+const icons={
+ "單日賽事接駁":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5.5" cy="17.5" r="3.2"/><circle cx="18.5" cy="17.5" r="3.2"/><path d="M5.5 17.5 10 9h5l3.5 8.5M10 9 8.6 5.5H6M15 9l-1.6-3.5H16"/></svg>',
+ "多日賽事接駁":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ "挑戰賽保姆車":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 16V8a2 2 0 0 1 2-2h9v10M14 10h4l3 3.5V16"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/><path d="M3 16h2.2M8.8 18h6.4M18.8 18H21"/></svg>',
+ "單車旅行":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19c4-1 3-6 7-7s4-5 9-6"/><circle cx="4" cy="19" r="1.6"/><path d="M15 4h5v5"/></svg>',
+ "登山接駁":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 9.5 7l4 6L16 9.5 21 19Z"/><path d="M9.5 7 8 10M16 9.5 14.8 12"/></svg>',
+ "國內旅行":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s-6.5-5.4-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.6 12 21 12 21Z"/><circle cx="12" cy="10.5" r="2.4"/></svg>'
+};
 const locations=[["新北",8000],["臺北",8000],["宜蘭",8800],["桃園",6800],["新竹",6000],["苗栗",6800],["台中",8000],["彰化",9000],["雲林",9000],["南投",10000],["嘉義",10000],["臺南",11000],["高雄",11800],["屏東",12800]];
 const multiDays=[[2,22000],[3,32000],[4,40000]];
 const money=n=>"NT$"+n.toLocaleString("zh-TW");
 let state={step:0,service:"",date:"",location:"",locationPrice:0,support:null,days:0,daysPrice:0,demand:"",name:"",phone:"",email:"",note:""};
 let view=new Date(); view.setDate(1);
-const app=document.getElementById("app"), stepsEl=document.getElementById("steps");
-function stepNames(){return state.service==="單日賽事接駁"?["服務項目","預約日期","賽事地點","定點補給","總金額","聯絡人資料"]:state.service==="多日賽事接駁"?["服務項目","預約日期","服務天數","總金額","聯絡人資料"]:["服務項目","預約日期","需求說明","聯絡人資料"]}
-function renderSteps(){stepsEl.innerHTML=stepNames().map((s,i)=>`<span class="step ${i===state.step?"on":""}">${i+1}. ${s}</span>`).join("")}
-function nav(back,next,nextText="下一步",disabled=false){return `<div class="nav"><button class="btn ghost" onclick="${back}" ${state.step===0?"style='visibility:hidden'":""}>上一步</button><button class="btn primary" onclick="${next}" ${disabled?"disabled":""}>${nextText}</button></div>`}
-function fmtDate(v){if(!v)return"";const d=new Date(v+"T00:00:00");return d.toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"long"})}
+const app=document.getElementById("app"), progressEl=document.getElementById("progress"), sideEl=document.getElementById("sideSummary");
+const progressNames=["服務項目","日期與方案","總金額","聯絡人資料"];
+function progressIndex(){
+ if(state.step===0)return 0;
+ if((state.service==="單日賽事接駁"&&state.step===4)||(state.service==="多日賽事接駁"&&state.step===3))return 2;
+ if(state.step>=3&&!["單日賽事接駁","多日賽事接駁"].includes(state.service))return 3;
+ if(state.step>=5||(state.service==="多日賽事接駁"&&state.step>=4))return 3;
+ return 1;
+}
+function renderProgress(){
+ const cur=progressIndex();
+ progressEl.innerHTML=progressNames.map((s,i)=>
+  `<div class="pstep ${i===cur?"on":i<cur?"done":""}"><span class="num">${i<cur?"✓":i+1}</span><span>${s}</span></div>`).join("");
+}
 function total(){if(state.service==="單日賽事接駁")return state.locationPrice+(state.support?2800:0);if(state.service==="多日賽事接駁")return state.daysPrice;return null}
+function fmtDate(v){if(!v)return"";const d=new Date(v+"T00:00:00");return d.toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"long"})}
+function renderSummary(){
+ const t=total();
+ const rows=[
+  ["服務項目",state.service||"尚未選擇"],
+  ["預約日期",state.date?fmtDate(state.date):"尚未選擇"]
+ ];
+ if(state.location)rows.push(["賽事地點",state.location+"（新竹出發）"]);
+ if(state.service==="單日賽事接駁"&&state.support!==null)rows.push(["定點補給",state.support?"是（加價 "+money(2800)+"）":"否"]);
+ if(state.days)rows.push(["服務天數",state.days+" 日"]);
+ sideEl.innerHTML=rows.map(([k,v])=>`<div class="srow"><span>${k}</span><span>${v}</span></div>`).join("")+
+  `<div class="stotal"><div class="label">總金額</div><div class="amount">${t===null?(state.service?"專人報價":"—"):money(t)}</div></div>`;
+}
+function nav(back,next,nextText="下一步",disabled=false){return `<div class="nav"><button class="btn ghost" onclick="${back}" ${state.step===0?"style='visibility:hidden'":""}>上一步</button><button class="btn primary" onclick="${next}" ${disabled?"disabled":""}>${nextText}</button></div>`}
 function render(){
- renderSteps();
+ renderProgress(); renderSummary();
  if(state.step===0){
-  app.innerHTML=`<h2>請選擇服務項目</h2><div class="grid">${services.map(s=>`<button class="choice ${state.service===s?"sel":""}" onclick="pickService('${s}')"><b>${s}</b><span class="hint">${s==="單日賽事接駁"?"依賽事地點報價":s==="多日賽事接駁"?"2 日起，全台不限地點":"專人報價"}</span></button>`).join("")}</div>${nav("","go(1)","下一步",!state.service)}`;
+  app.innerHTML=`<h2>請選擇服務項目</h2><p class="hint">先選擇你需要的服務，下一步再挑日期與方案。</p><div class="grid">${services.map(s=>`<button class="choice ${state.service===s?"sel":""}" aria-pressed="${state.service===s}" onclick="pickService('${s}')"><span class="icon">${icons[s]}</span><span><b>${s}</b><span class="desc">${serviceDesc[s]}</span></span></button>`).join("")}</div>${nav("","go(1)","下一步",!state.service)}`;
  }else if(state.step===1){
   const y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=new Date();today.setHours(0,0,0,0);
   let cells=["日","一","二","三","四","五","六"].map(d=>`<div class="dow">週${d}</div>`).join("");
   for(let i=0;i<first;i++)cells+=`<div class="blank"></div>`;
-  for(let d=1;d<=days;d++){const dt=new Date(y,m,d),v=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;cells+=`<button class="day ${state.date===v?"sel":""}" ${dt<today?"disabled":""} onclick="pickDate('${v}')">${d}</button>`}
+  for(let d=1;d<=days;d++){const dt=new Date(y,m,d),v=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;cells+=`<button class="day ${state.date===v?"sel":""}" aria-pressed="${state.date===v}" ${dt<today?"disabled":""} onclick="pickDate('${v}')">${d}</button>`}
   app.innerHTML=`<h2>預約日期</h2><p class="hint">請點選日期${state.date?"：<b>"+fmtDate(state.date)+"</b>":""}</p><div class="cal-head"><button onclick="moveMonth(-1)">‹ 上個月</button><b>${y} 年 ${m+1} 月</b><button onclick="moveMonth(1)">下個月 ›</button></div><div class="cal">${cells}</div>${nav("go(0)","go(2)","下一步",!state.date)}`;
  }else if(state.service==="單日賽事接駁"&&state.step===2){
-  app.innerHTML=`<h2>賽事地點</h2><p class="hint">出發點以新竹計算，其他出發地另行報價。</p><div class="grid">${locations.map(([n,p])=>`<button class="choice ${state.location===n?"sel":""}" onclick="pickLocation('${n}',${p})"><b>${n}</b><span class="price">${money(p)}</span></button>`).join("")}</div>${nav("go(1)","go(3)","下一步",!state.location)}`;
+  app.innerHTML=`<h2>賽事地點</h2><p class="hint">出發點以新竹計算，其他出發地另行報價。</p><div class="grid">${locations.map(([n,p])=>`<button class="choice ${state.location===n?"sel":""}" aria-pressed="${state.location===n}" onclick="pickLocation('${n}',${p})"><span><b>${n}</b><span class="price">${money(p)}</span></span></button>`).join("")}</div>${nav("go(1)","go(3)","下一步",!state.location)}`;
  }else if(state.service==="單日賽事接駁"&&state.step===3){
-  app.innerHTML=`<h2>是否提供定點補給</h2><div class="grid"><button class="choice ${state.support===false?"sel":""}" onclick="pickSupport(false)"><b>否</b><span class="hint">不加價</span></button><button class="choice ${state.support===true?"sel":""}" onclick="pickSupport(true)"><b>是</b><span class="price">加價 ${money(2800)}</span></button></div>${nav("go(2)","go(4)","查看總金額",state.support===null)}`;
+  app.innerHTML=`<h2>是否提供定點補給</h2><p class="hint">沿途定點補給可加購，讓車手專心比賽。</p><div class="grid"><button class="choice ${state.support===false?"sel":""}" aria-pressed="${state.support===false}" onclick="pickSupport(false)"><span><b>否</b><span class="desc">不加價</span></span></button><button class="choice ${state.support===true?"sel":""}" aria-pressed="${state.support===true}" onclick="pickSupport(true)"><span><b>是</b><span class="price">加價 ${money(2800)}</span></span></button></div>${nav("go(2)","go(4)","查看總金額",state.support===null)}`;
  }else if(state.service==="多日賽事接駁"&&state.step===2){
-  app.innerHTML=`<h2>服務天數</h2><div class="grid">${multiDays.map(([d,p])=>`<button class="choice ${state.days===d?"sel":""}" onclick="pickDays(${d},${p})"><b>${d} 日</b><span class="price">${money(p)}</span></button>`).join("")}</div><div class="note" style="margin-top:18px">純接駁，不含沿途定點補給。<br>服務範圍全台灣不限地點。<br>報價已包含車輛過路費、停車費、油資及司機之食宿。</div>${nav("go(1)","go(3)","查看總金額",!state.days)}`;
+  app.innerHTML=`<h2>服務天數</h2><p class="hint">全台灣不限地點，依天數計價。</p><div class="grid">${multiDays.map(([d,p])=>`<button class="choice ${state.days===d?"sel":""}" aria-pressed="${state.days===d}" onclick="pickDays(${d},${p})"><span><b>${d} 日</b><span class="price">${money(p)}</span></span></button>`).join("")}</div><div class="note" style="margin-top:18px">純接駁，不含沿途定點補給。<br>服務範圍全台灣不限地點。<br>報價已包含車輛過路費、停車費、油資及司機之食宿。</div>${nav("go(1)","go(3)","查看總金額",!state.days)}`;
  }else if(!["單日賽事接駁","多日賽事接駁"].includes(state.service)&&state.step===2){
   app.innerHTML=`<h2>需求說明</h2><p class="hint">此服務採專人報價，請填寫路線、地點、人數或其他需求。</p><label for="demand">路線與需求</label><textarea id="demand" placeholder="例如：出發地、目的地、預計人數、行程安排">${state.demand}</textarea>${nav("go(1)","saveDemand()","下一步")}`;
  }else if((state.service==="單日賽事接駁"&&state.step===4)||(state.service==="多日賽事接駁"&&state.step===3)){
   const end=state.service==="多日賽事接駁"?(()=>{const d=new Date(state.date+"T00:00:00");d.setDate(d.getDate()+state.days-1);return d.toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"long"})})():"";
-  app.innerHTML=`<h2>總金額</h2><div class="summary">服務項目：${state.service}\n預約日期：${fmtDate(state.date)}${end?"\n服務期間："+fmtDate(state.date)+" 至 "+end:""}${state.location?"\n賽事地點："+state.location+"（"+money(state.locationPrice)+"，新竹出發）":""}${state.service==="單日賽事接駁"?"\n定點補給："+(state.support?"是（加價 "+money(2800)+"）":"否"):""}${state.days?"\n服務天數："+state.days+" 日（"+money(state.daysPrice)+"）":""}</div><div class="total"><div>總金額</div><div class="amount">${money(total())}</div></div>${nav(state.service==="單日賽事接駁"?"go(3)":"go(2)","go(state.step+1)","預約")}`;
+  app.innerHTML=`<h2>總金額</h2><p class="hint">確認方案與金額後，點「預約」填寫聯絡人資料。</p><div class="summary">服務項目：${state.service}\n預約日期：${fmtDate(state.date)}${end?"\n服務期間："+fmtDate(state.date)+" 至 "+end:""}${state.location?"\n賽事地點："+state.location+"（"+money(state.locationPrice)+"，新竹出發）":""}${state.service==="單日賽事接駁"?"\n定點補給："+(state.support?"是（加價 "+money(2800)+"）":"否"):""}${state.days?"\n服務天數："+state.days+" 日（"+money(state.daysPrice)+"）":""}</div><div class="total"><div>總金額</div><div class="amount">${money(total())}</div></div>${nav(state.service==="單日賽事接駁"?"go(3)":"go(2)","go(state.step+1)","預約")}`;
  }else{
-  app.innerHTML=`<h2>填寫聯絡人資料</h2>
+  app.innerHTML=`<h2>填寫聯絡人資料</h2><p class="hint">留下聯絡方式，服務人員會再與你確認預約。</p>
   <label for="name">聯絡人姓名 *</label><input id="name" autocomplete="name" value="${state.name}">
   <label for="phone">聯絡電話 *</label><input id="phone" autocomplete="tel" inputmode="tel" value="${state.phone}">
   <label for="email">Email</label><input id="email" autocomplete="email" inputmode="email" value="${state.email}">
@@ -76,7 +280,7 @@ function render(){
   ${nav("go(state.step-1)","submitBooking()","產生預約明細")}`;
  }
 }
-function go(n){state.step=n;render();window.scrollTo({top:0,behavior:"smooth"})}
+function go(n){state.step=n;render();document.querySelector(".panel").scrollIntoView({behavior:"smooth",block:"start"})}
 function pickService(s){if(state.service!==s){state={...state,service:s,location:"",locationPrice:0,support:null,days:0,daysPrice:0,demand:""}}render()}
 function pickDate(v){state.date=v;render()}function moveMonth(n){view.setMonth(view.getMonth()+n);render()}
 function pickLocation(n,p){state.location=n;state.locationPrice=p;render()}
@@ -96,7 +300,7 @@ function bookingText(){
 function submitBooking(){
  state.name=document.getElementById("name").value.trim();state.phone=document.getElementById("phone").value.trim();state.email=document.getElementById("email").value.trim();state.note=document.getElementById("note").value.trim();
  const result=document.getElementById("result");
- if(!state.name||!state.phone){result.innerHTML=`<p class="hint" style="color:#b91c1c">請填寫聯絡人姓名與聯絡電話。</p>`;return}
+ if(!state.name||!state.phone){result.innerHTML=`<p class="error">請填寫聯絡人姓名與聯絡電話。</p>`;return}
  result.innerHTML=`<h2 style="margin-top:26px">預約明細</h2><div class="summary" id="summary">${bookingText()}</div><p class="hint">請複製或下載明細，傳送給服務人員確認；送出明細不代表預約已成立。</p><div class="nav"><button class="btn ghost" onclick="copyBooking()">複製明細</button><button class="btn primary" onclick="downloadBooking()">下載明細</button></div>`;
  result.scrollIntoView({behavior:"smooth"});
 }

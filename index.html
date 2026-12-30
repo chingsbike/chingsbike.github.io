@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>預約系統</title>
+<meta name="description" content="單日賽事接駁、多日賽事接駁、挑戰賽保姆車、單車旅行、登山接駁與國內旅行預約">
+<style>
+:root{--ink:#17202a;--muted:#667085;--brand:#0f766e;--brand2:#115e59;--bg:#f6f7f4;--card:#fff;--line:#d9e2dc;--accent:#f59e0b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#0b3b36,#0f766e);color:#fff;padding:44px 20px 34px;text-align:center}
+header h1{margin:0 0 10px;font-size:clamp(30px,6vw,48px);letter-spacing:.04em}header p{margin:0;color:#d7f0ea}
+main{max-width:920px;margin:-18px auto 48px;padding:0 16px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 12px 32px rgba(15,60,55,.10)}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.step{padding:7px 12px;border-radius:999px;background:#eef4f1;color:var(--muted);font-size:14px}.step.on{background:var(--brand);color:#fff;font-weight:700}
+h2{margin:6px 0 16px;font-size:24px}.hint{color:var(--muted);line-height:1.6}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+button{font:inherit;cursor:pointer}.choice{border:2px solid var(--line);background:#fff;border-radius:16px;padding:18px;text-align:left;min-height:86px}.choice:hover{border-color:var(--brand)}.choice.sel{border-color:var(--brand);background:#ecfdf5}.choice b{display:block;font-size:18px;margin-bottom:6px}.price{color:var(--brand2);font-weight:800}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.cal-head button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dow{text-align:center;color:var(--muted);font-size:13px;padding:6px}.day{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 4px;text-align:center}.day:disabled{opacity:.32;cursor:not-allowed}.day.sel{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:800}.blank{visibility:hidden}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}.btn{border:0;border-radius:12px;padding:13px 22px;font-weight:800}.primary{background:var(--brand);color:#fff}.primary:disabled{background:#a7b8b2;cursor:not-allowed}.ghost{background:#eef4f1;color:var(--ink)}
+.total{background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:18px;margin:18px 0}.total .amount{font-size:34px;font-weight:900;color:#92400e}
+label{display:block;font-weight:700;margin:16px 0 7px}input,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;background:#fff}textarea{min-height:110px;resize:vertical}
+.summary{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:16px;padding:18px;line-height:1.7}
+.note{background:#f0fdf9;border-left:5px solid var(--brand);padding:14px 16px;border-radius:10px;line-height:1.7}
+footer{text-align:center;color:var(--muted);padding:0 16px 36px;font-size:14px}
+@media(max-width:560px){.card{padding:18px}.day{padding:10px 2px}.nav .btn{flex:1}}
+</style>
+</head>
+<body>
+<header><h1>預約系統</h1><p>選擇服務、日期與需求，快速完成預約</p></header>
+<main><section class="card">
+<div class="steps" id="steps"></div>
+<div id="app"></div>
+</section></main>
+<footer>價格與服務內容以服務人員最後確認為準。</footer>
+<script>
+const services=["單日賽事接駁","多日賽事接駁","挑戰賽保姆車","單車旅行","登山接駁","國內旅行"];
+const locations=[["新北",8000],["臺北",8000],["宜蘭",8800],["桃園",6800],["新竹",6000],["苗栗",6800],["台中",8000],["彰化",9000],["雲林",9000],["南投",10000],["嘉義",10000],["臺南",11000],["高雄",11800],["屏東",12800]];
+const multiDays=[[2,22000],[3,32000],[4,40000]];
+const money=n=>"NT$"+n.toLocaleString("zh-TW");
+let state={step:0,service:"",date:"",location:"",locationPrice:0,support:null,days:0,daysPrice:0,demand:"",name:"",phone:"",email:"",note:""};
+let view=new Date(); view.setDate(1);
+const app=document.getElementById("app"), stepsEl=document.getElementById("steps");
+function stepNames(){return state.service==="單日賽事接駁"?["服務項目","預約日期","賽事地點","定點補給","總金額","聯絡人資料"]:state.service==="多日賽事接駁"?["服務項目","預約日期","服務天數","總金額","聯絡人資料"]:["服務項目","預約日期","需求說明","聯絡人資料"]}
+function renderSteps(){stepsEl.innerHTML=stepNames().map((s,i)=>`<span class="step ${i===state.step?"on":""}">${i+1}. ${s}</span>`).join("")}
+function nav(back,next,nextText="下一步",disabled=false){return `<div class="nav"><button class="btn ghost" onclick="${back}" ${state.step===0?"style='visibility:hidden'":""}>上一步</button><button class="btn primary" onclick="${next}" ${disabled?"disabled":""}>${nextText}</button></div>`}
+function fmtDate(v){if(!v)return"";const d=new Date(v+"T00:00:00");return d.toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"long"})}
+function total(){if(state.service==="單日賽事接駁")return state.locationPrice+(state.support?2800:0);if(state.service==="多日賽事接駁")return state.daysPrice;return null}
+function render(){
+ renderSteps();
+ if(state.step===0){
+  app.innerHTML=`<h2>請選擇服務項目</h2><div class="grid">${services.map(s=>`<button class="choice ${state.service===s?"sel":""}" onclick="pickService('${s}')"><b>${s}</b><span class="hint">${s==="單日賽事接駁"?"依賽事地點報價":s==="多日賽事接駁"?"2 日起，全台不限地點":"專人報價"}</span></button>`).join("")}</div>${nav("","go(1)","下一步",!state.service)}`;
+ }else if(state.step===1){
+  const y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),today=new Date();today.setHours(0,0,0,0);
+  let cells=["日","一","二","三","四","五","六"].map(d=>`<div class="dow">週${d}</div>`).join("");
+  for(let i=0;i<first;i++)cells+=`<div class="blank"></div>`;
+  for(let d=1;d<=days;d++){const dt=new Date(y,m,d),v=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;cells+=`<button class="day ${state.date===v?"sel":""}" ${dt<today?"disabled":""} onclick="pickDate('${v}')">${d}</button>`}
+  app.innerHTML=`<h2>預約日期</h2><p class="hint">請點選日期${state.date?"：<b>"+fmtDate(state.date)+"</b>":""}</p><div class="cal-head"><button onclick="moveMonth(-1)">‹ 上個月</button><b>${y} 年 ${m+1} 月</b><button onclick="moveMonth(1)">下個月 ›</button></div><div class="cal">${cells}</div>${nav("go(0)","go(2)","下一步",!state.date)}`;
+ }else if(state.service==="單日賽事接駁"&&state.step===2){
+  app.innerHTML=`<h2>賽事地點</h2><p class="hint">出發點以新竹計算，其他出發地另行報價。</p><div class="grid">${locations.map(([n,p])=>`<button class="choice ${state.location===n?"sel":""}" onclick="pickLocation('${n}',${p})"><b>${n}</b><span class="price">${money(p)}</span></button>`).join("")}</div>${nav("go(1)","go(3)","下一步",!state.location)}`;
+ }else if(state.service==="單日賽事接駁"&&state.step===3){
+  app.innerHTML=`<h2>是否提供定點補給</h2><div class="grid"><button class="choice ${state.support===false?"sel":""}" onclick="pickSupport(false)"><b>否</b><span class="hint">不加價</span></button><button class="choice ${state.support===true?"sel":""}" onclick="pickSupport(true)"><b>是</b><span class="price">加價 ${money(2800)}</span></button></div>${nav("go(2)","go(4)","查看總金額",state.support===null)}`;
+ }else if(state.service==="多日賽事接駁"&&state.step===2){
+  app.innerHTML=`<h2>服務天數</h2><div class="grid">${multiDays.map(([d,p])=>`<button class="choice ${state.days===d?"sel":""}" onclick="pickDays(${d},${p})"><b>${d} 日</b><span class="price">${money(p)}</span></button>`).join("")}</div><div class="note" style="margin-top:18px">純接駁，不含沿途定點補給。<br>服務範圍全台灣不限地點。<br>報價已包含車輛過路費、停車費、油資及司機之食宿。</div>${nav("go(1)","go(3)","查看總金額",!state.days)}`;
+ }else if(!["單日賽事接駁","多日賽事接駁"].includes(state.service)&&state.step===2){
+  app.innerHTML=`<h2>需求說明</h2><p class="hint">此服務採專人報價，請填寫路線、地點、人數或其他需求。</p><label for="demand">路線與需求</label><textarea id="demand" placeholder="例如：出發地、目的地、預計人數、行程安排">${state.demand}</textarea>${nav("go(1)","saveDemand()","下一步")}`;
+ }else if((state.service==="單日賽事接駁"&&state.step===4)||(state.service==="多日賽事接駁"&&state.step===3)){
+  const end=state.service==="多日賽事接駁"?(()=>{const d=new Date(state.date+"T00:00:00");d.setDate(d.getDate()+state.days-1);return d.toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"long"})})():"";
+  app.innerHTML=`<h2>總金額</h2><div class="summary">服務項目：${state.service}\n預約日期：${fmtDate(state.date)}${end?"\n服務期間："+fmtDate(state.date)+" 至 "+end:""}${state.location?"\n賽事地點："+state.location+"（"+money(state.locationPrice)+"，新竹出發）":""}${state.service==="單日賽事接駁"?"\n定點補給："+(state.support?"是（加價 "+money(2800)+"）":"否"):""}${state.days?"\n服務天數："+state.days+" 日（"+money(state.daysPrice)+"）":""}</div><div class="total"><div>總金額</div><div class="amount">${money(total())}</div></div>${nav(state.service==="單日賽事接駁"?"go(3)":"go(2)","go(state.step+1)","預約")}`;
+ }else{
+  app.innerHTML=`<h2>填寫聯絡人資料</h2>
+  <label for="name">聯絡人姓名 *</label><input id="name" autocomplete="name" value="${state.name}">
+  <label for="phone">聯絡電話 *</label><input id="phone" autocomplete="tel" inputmode="tel" value="${state.phone}">
+  <label for="email">Email</label><input id="email" autocomplete="email" inputmode="email" value="${state.email}">
+  <label for="note">備註</label><textarea id="note" placeholder="其他需要服務人員知道的事項">${state.note}</textarea>
+  <div id="result"></div>
+  ${nav("go(state.step-1)","submitBooking()","產生預約明細")}`;
+ }
+}
+function go(n){state.step=n;render();window.scrollTo({top:0,behavior:"smooth"})}
+function pickService(s){if(state.service!==s){state={...state,service:s,location:"",locationPrice:0,support:null,days:0,daysPrice:0,demand:""}}render()}
+function pickDate(v){state.date=v;render()}function moveMonth(n){view.setMonth(view.getMonth()+n);render()}
+function pickLocation(n,p){state.location=n;state.locationPrice=p;render()}
+function pickSupport(v){state.support=v;render()}function pickDays(d,p){state.days=d;state.daysPrice=p;render()}
+function saveDemand(){state.demand=document.getElementById("demand").value.trim();go(3)}
+function bookingText(){
+ const t=total();
+ return ["【預約明細】","服務項目："+state.service,"預約日期："+fmtDate(state.date),
+ state.location?"賽事地點："+state.location+"（新竹出發）":"",
+ state.service==="單日賽事接駁"?"定點補給："+(state.support?"是":"否"):"",
+ state.days?"服務天數："+state.days+" 日":"",
+ state.demand?"需求說明："+state.demand:"",
+ "總金額："+(t===null?"專人報價":money(t)),
+ "聯絡人："+state.name,"聯絡電話："+state.phone,
+ state.email?"Email："+state.email:"",state.note?"備註："+state.note:""].filter(Boolean).join("\n");
+}
+function submitBooking(){
+ state.name=document.getElementById("name").value.trim();state.phone=document.getElementById("phone").value.trim();state.email=document.getElementById("email").value.trim();state.note=document.getElementById("note").value.trim();
+ const result=document.getElementById("result");
+ if(!state.name||!state.phone){result.innerHTML=`<p class="hint" style="color:#b91c1c">請填寫聯絡人姓名與聯絡電話。</p>`;return}
+ result.innerHTML=`<h2 style="margin-top:26px">預約明細</h2><div class="summary" id="summary">${bookingText()}</div><p class="hint">請複製或下載明細，傳送給服務人員確認；送出明細不代表預約已成立。</p><div class="nav"><button class="btn ghost" onclick="copyBooking()">複製明細</button><button class="btn primary" onclick="downloadBooking()">下載明細</button></div>`;
+ result.scrollIntoView({behavior:"smooth"});
+}
+async function copyBooking(){try{await navigator.clipboard.writeText(bookingText());alert("預約明細已複製")}catch(e){alert("複製失敗，請手動選取明細文字")}}
+function downloadBooking(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bookingText()],{type:"text/plain;charset=utf-8"}));a.download="預約明細.txt";a.click();URL.revokeObjectURL(a.href)}
+render();
+</script>
+</body>
+</html>
